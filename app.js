@@ -82,6 +82,7 @@
     });
     var lb = document.getElementById("langBtn");
     if (lb) lb.textContent = LANG === "hi" ? "English" : "हिन्दी";
+    if (typeof buildChips === "function" && cropChips) { buildChips(); renderGuide(); }
   }
 
 
@@ -390,37 +391,51 @@
 
   var crops = ["All"].concat(DISEASE_GUIDE.map(function (d) { return d.crop; })
     .filter(function (c, i, a) { return a.indexOf(c) === i; }));
-  cropChips.innerHTML = crops.map(function (c) {
-    return '<button class="chip' + (c === "All" ? " active" : "") + '" data-crop="' + esc(c) + '">' + esc(c.split(" (")[0]) + "</button>";
-  }).join("");
-  cropChips.querySelectorAll(".chip").forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      activeCrop = chip.dataset.crop;
-      cropChips.querySelectorAll(".chip").forEach(function (c) { c.classList.toggle("active", c === chip); });
-      renderGuide();
+  function cropLabel(c) { return (LANG === "hi" && typeof CROP_HI !== "undefined" && CROP_HI[c]) ? CROP_HI[c] : c.split(" (")[0]; }
+  function buildChips() {
+    cropChips.innerHTML = crops.map(function (c) {
+      return '<button class="chip' + (c === activeCrop ? " active" : "") + '" data-crop="' + esc(c) + '">' + esc(cropLabel(c)) + "</button>";
+    }).join("");
+    cropChips.querySelectorAll(".chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        activeCrop = chip.dataset.crop;
+        cropChips.querySelectorAll(".chip").forEach(function (c) { c.classList.toggle("active", c === chip); });
+        renderGuide();
+      });
     });
-  });
+  }
+  buildChips();
   guideSearch.addEventListener("input", renderGuide);
+  var GH = { sym_tr: ["Symptoms & treatment", "लक्षण और इलाज"], sym: ["Symptoms", "लक्षण"], org: ["Low-cost / organic", "सस्ता / जैविक"], chem: ["Chemical", "रासायनिक"], prev: ["Prevention", "बचाव"],
+    nomatch: ['No matches. Try a simpler word like "yellow" or "spots".', "कुछ नहीं मिला। आसान शब्द लिखकर देखिए, जैसे yellow, spots, धान, आलू।"] };
+  function gh(k) { return GH[k][LANG === "hi" ? 1 : 0]; }
+  function loc(d) {
+    var h = (LANG === "hi" && typeof DISEASE_HI !== "undefined") ? DISEASE_HI[DISEASE_GUIDE.indexOf(d)] : null;
+    return h ? { name: h.name, crop: h.crop, symptoms: h.symptoms, organic: h.organic, chemical: h.chemical, prevention: h.prevention, type: d.type }
+             : d;
+  }
 
   function renderGuide() {
     var q = guideSearch.value.trim().toLowerCase();
     var items = DISEASE_GUIDE.filter(function (d) {
       if (activeCrop !== "All" && d.crop !== activeCrop) return false;
       if (!q) return true;
-      var hay = (d.crop + " " + d.name + " " + d.type + " " + d.symptoms.join(" ")).toLowerCase();
+      var L = loc(d);
+      var hay = (d.crop + " " + d.name + " " + d.type + " " + d.symptoms.join(" ") + " " + L.crop + " " + L.name + " " + L.symptoms.join(" ")).toLowerCase();
       return hay.indexOf(q) !== -1;
     });
-    guideList.innerHTML = items.length ? items.map(function (d) {
+    guideList.innerHTML = items.length ? items.map(function (d0) {
+      var d = loc(d0);
       return '<div class="guide-item">' +
-        "<h3>" + esc(d.name) + ' <span class="badge ' + esc(d.type) + '">' + esc(d.type) + "</span></h3>" +
+        "<h3>" + esc(d.name) + ' <span class="badge ' + esc(d.type) + '">' + esc((LANG === "hi" ? HI : EN).typemap[d.type] || d.type) + "</span></h3>" +
         '<div class="meta">' + esc(d.crop) + "</div>" +
-        "<details><summary>Symptoms &amp; treatment</summary>" +
-        "<h4>Symptoms</h4>" + list(d.symptoms) +
-        "<h4>Low-cost / organic</h4>" + list(d.organic) +
-        "<h4>Chemical</h4>" + list(d.chemical) +
-        "<h4>Prevention</h4>" + list(d.prevention) +
+        "<details><summary>" + gh("sym_tr") + "</summary>" +
+        "<h4>" + gh("sym") + "</h4>" + list(d.symptoms) +
+        "<h4>" + gh("org") + "</h4>" + list(d.organic) +
+        "<h4>" + gh("chem") + "</h4>" + list(d.chemical) +
+        "<h4>" + gh("prev") + "</h4>" + list(d.prevention) +
         "</details></div>";
-    }).join("") : '<div class="card"><p>No matches. Try a simpler word like "yellow" or "spots".</p></div>';
+    }).join("") : '<div class="card"><p>' + gh("nomatch") + "</p></div>";
   }
   renderGuide();
 
