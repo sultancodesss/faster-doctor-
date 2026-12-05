@@ -1,6 +1,6 @@
 // Fasal Doctor AI proxy (Vercel serverless function).
 // The Gemini key lives ONLY in the GEMINI_API_KEY environment variable.
-const ALLOWED_ORIGIN = "https://sultancodesss.github.io";
+const ALLOWED_ORIGINS = ["https://sultancodesss.github.io", "https://faster-doctor.vercel.app"];
 const MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash", "gemini-2.5-flash-lite"];
 const MODEL_ERR = /not found|NOT_FOUND|not supported|no longer available|deprecated|not available|does not exist|invalid model/i;
 const MAX_B64 = 1500000;       // ~1.1 MB image after on-device compression
@@ -19,13 +19,14 @@ function limited(ip) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+  const origin = req.headers.origin;
+  res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0]);
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Vary", "Origin");
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ error: { message: "POST only" } });
-  if (req.headers.origin !== ALLOWED_ORIGIN) return res.status(403).json({ error: { message: "Origin not allowed" } });
+  if (!ALLOWED_ORIGINS.includes(origin)) return res.status(403).json({ error: { message: "Origin not allowed" } });
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: { message: "Server key not configured" } });
 
