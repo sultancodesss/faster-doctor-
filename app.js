@@ -2,7 +2,10 @@
 (function () {
   "use strict";
 
-  var GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"];
+  var GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash", "gemini-2.5-flash-lite"];
+  /* Paste your deployed proxy URL here (e.g. "https://fasal-doctor-api.vercel.app/api/analyze").
+     Leave "" to require each user's own Gemini key (Settings tab). */
+  var PROXY_URL = "https://faster-doctor.vercel.app/";
   var LS_KEY = "fasaldoctor.apikey";
   var LS_HISTORY = "fasaldoctor.history";
 
@@ -86,7 +89,7 @@
   analyzeBtn.addEventListener("click", function () {
     if (!currentPhoto) return;
     var key = localStorage.getItem(LS_KEY);
-    if (!key) {
+    if (!key && !PROXY_URL) {
       analyzeNote.innerHTML = "No AI key saved yet. Add your free key in the <b>Settings</b> tab, or use the offline <b>Guide</b> tab.";
       return;
     }
@@ -103,17 +106,21 @@
         { text: userText },
         { inline_data: { mime_type: currentPhoto.mime, data: currentPhoto.base64 } }
       ]}],
-      generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+      generationConfig: { responseMimeType: "application/json" }
     };
 
     analyzeModels(0);
 
     function analyzeModels(idx) {
-    fetch("https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODELS[idx] +
-          ":generateContent?key=" + encodeURIComponent(key), {
+    var useProxy = !key && PROXY_URL;
+    var reqUrl = useProxy ? PROXY_URL :
+      "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODELS[idx] +
+      ":generateContent?key=" + encodeURIComponent(key);
+    var reqBody = useProxy ? { prompt: userText, mime: currentPhoto.mime, data: currentPhoto.base64 } : body;
+    fetch(reqUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
+      body: JSON.stringify(reqBody)
     })
     .then(function (res) {
       if (!res.ok) {
@@ -142,12 +149,12 @@
       analyzeNote.textContent = "";
     })
     .catch(function (err) {
-      if (/not found|NOT_FOUND|not supported/i.test(err.message) && idx + 1 < GEMINI_MODELS.length) {
+      if (/not found|NOT_FOUND|not supported|no longer available|deprecated|not available|does not exist|invalid model|Invalid model/i.test(err.message) && idx + 1 < GEMINI_MODELS.length) {
         analyzeModels(idx + 1);
         return;
       }
       analyzeNote.textContent = "Problem: " + err.message +
-        " (Check the key in Settings, or use the offline Guide tab.)";
+        " (Check your connection or the key in Settings, or use the offline Guide tab.)";
     })
     .finally(function () {
       analyzeBtn.disabled = false;
