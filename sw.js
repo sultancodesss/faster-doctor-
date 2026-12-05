@@ -1,5 +1,5 @@
 /* Fasal Doctor service worker - cache-first so the whole app + guide work offline */
-const CACHE = "fasal-doctor-v1";
+const CACHE = "fasal-doctor-v2";
 const ASSETS = [
   "./",
   "./index.html",

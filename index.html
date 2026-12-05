@@ -44,17 +44,18 @@
     <span class="logo">🌾</span>
     <div>
       <h1>Fasal Doctor</h1>
-      <p class="tagline">AI crop health checker for Bihar farmers</p>
+      <p class="tagline" data-i18n="tagline">AI crop health checker for Bihar farmers</p>
     </div>
     <span id="netStatus" class="net-badge">…</span>
+    <button id="langBtn" type="button" style="margin-left:6px;padding:6px 10px;border-radius:8px;border:1px solid #fff;background:#fff;color:#1b5e20;font-weight:700;font-size:14px">English</button>
   </div>
 </header>
 
 <nav class="tabs" role="tablist">
-  <button class="tab active" data-tab="diagnose" role="tab">📷 Diagnose</button>
-  <button class="tab" data-tab="guide" role="tab">📖 Guide</button>
-  <button class="tab" data-tab="history" role="tab">🕘 History</button>
-  <button class="tab" data-tab="settings" role="tab">⚙️ Settings</button>
+  <button class="tab active" data-tab="diagnose" role="tab" data-i18n="tab_diagnose">📷 Diagnose</button>
+  <button class="tab" data-tab="guide" role="tab" data-i18n="tab_guide">📖 Guide</button>
+  <button class="tab" data-tab="history" role="tab" data-i18n="tab_history">🕘 History</button>
+  <button class="tab" data-tab="settings" role="tab" data-i18n="tab_settings">⚙️ Settings</button>
 </nav>
 
 <main>
@@ -62,7 +63,7 @@
   <!-- ============ DIAGNOSE ============ -->
   <section id="tab-diagnose" class="tab-panel active">
     <div class="card intro-card">
-      <p><strong>Snap a photo of your crop.</strong> Fasal Doctor checks for pests and diseases, then tells you exactly what to do - in simple English.</p>
+      <p data-i18n-html="intro"><strong>Snap a photo of your crop.</strong> Fasal Doctor checks for pests and diseases, then tells you exactly what to do - in simple English.</p>
     </div>
 
     <div class="card">
@@ -70,15 +71,15 @@
         <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
         <div id="photoPlaceholder">
           <span class="big-emoji">📸</span>
-          <span>Tap to take a photo or choose from gallery</span>
+          <span data-i18n="photo_tap">Tap to take a photo or choose from gallery</span>
         </div>
         <img id="photoPreview" alt="Selected crop photo" hidden>
       </label>
 
       <div class="field">
-        <label for="cropHint">Crop (optional - helps accuracy)</label>
+        <label for="cropHint" data-i18n="crop_label">Crop (optional - helps accuracy)</label>
         <select id="cropHint">
-          <option value="">Not sure / let AI decide</option>
+          <option value="" data-i18n="crop_any">Not sure / let AI decide</option>
           <option>Rice (Paddy)</option>
           <option>Wheat</option>
           <option>Maize (Corn)</option>
@@ -92,35 +93,35 @@
         </select>
       </div>
 
-      <button id="analyzeBtn" class="btn primary" disabled>🔍 Analyze crop</button>
+      <button id="analyzeBtn" class="btn primary" disabled data-i18n="analyze">🔍 Analyze crop</button>
       <p id="analyzeNote" class="note"></p>
     </div>
 
     <div id="resultCard" class="card result-card" hidden></div>
 
     <div class="card calc-card">
-      <h2>Spray tank calculator</h2>
-      <p class="note">Enter your tank size and the dose written in the treatment (per litre). Get the exact amount to mix - no more guessing.</p>
+      <h2 data-i18n="calc_h">Spray tank calculator</h2>
+      <p class="note" data-i18n="calc_p">Enter your tank size and the dose written in the treatment (per litre). Get the exact amount to mix - no more guessing.</p>
       <div class="calc-row">
-        <div class="field"><label for="tankSize">Tank size (litres)</label>
+        <div class="field"><label for="tankSize" data-i18n="tank">Tank size (litres)</label>
           <input type="number" id="tankSize" value="15" min="1" inputmode="numeric"></div>
-        <div class="field"><label for="dosePerLitre">Dose per litre (ml or g)</label>
+        <div class="field"><label for="dosePerLitre" data-i18n="dose">Dose per litre (ml or g)</label>
           <input type="number" id="dosePerLitre" placeholder="e.g. 2" min="0" step="any" inputmode="decimal"></div>
       </div>
-      <button id="calcBtn" class="btn">Calculate</button>
+      <button id="calcBtn" class="btn" data-i18n="calc_btn">Calculate</button>
       <p id="calcResult" class="calc-result" aria-live="polite"></p>
     </div>
 
     <div class="card tip-card">
-      <strong>No internet? No problem.</strong>
-      <p>The <button class="linklike" id="goGuideFromTip">Guide tab</button> has diagnosis and treatment for the most common Bihar crop problems - it works completely offline.</p>
+      <strong data-i18n="tip_h">No internet? No problem.</strong>
+      <p><button class="linklike" id="goGuideFromTip" data-i18n="tip_btn">Guide tab</button> <span data-i18n="tip_p">has diagnosis and treatment for the most common Bihar crop problems - it works completely offline.</span></p>
     </div>
   </section>
 
   <!-- ============ GUIDE ============ -->
   <section id="tab-guide" class="tab-panel">
     <div class="card">
-      <input type="search" id="guideSearch" placeholder="Search: rice blast, aphid, yellow leaves…" aria-label="Search disease guide">
+      <input type="search" id="guideSearch" placeholder="Search: rice blast, aphid, yellow leaves…" data-i18n-ph="search_ph" aria-label="Search disease guide">
       <div class="chip-row" id="cropChips"></div>
     </div>
     <div id="guideList"></div>
@@ -130,15 +131,15 @@
   <section id="tab-history" class="tab-panel">
     <div id="historyList"></div>
     <div class="card" id="historyEmpty">
-      <p>No past checkups yet. Your diagnoses are saved on this phone, even offline.</p>
+      <p data-i18n="hist_empty">No past checkups yet. Your diagnoses are saved on this phone, even offline.</p>
     </div>
   </section>
 
   <!-- ============ SETTINGS ============ -->
   <section id="tab-settings" class="tab-panel">
     <div class="card">
-      <h2>Free AI key (for photo analysis)</h2>
-      <p>Fasal Doctor uses Google's Gemini AI. The key is free and stays on your phone only.</p>
+      <h2 data-i18n="key_h">Free AI key (for photo analysis)</h2>
+      <p data-i18n="key_p">Fasal Doctor uses Google's Gemini AI. The key is free and stays on your phone only.</p>
       <ol class="steps">
         <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li>
         <li>Sign in with any Google account → <strong>Create API key</strong></li>
@@ -148,12 +149,12 @@
         <label for="apiKey">Gemini API key</label>
         <input type="password" id="apiKey" placeholder="AIza…" autocomplete="off">
       </div>
-      <button id="saveKeyBtn" class="btn">Save key</button>
+      <button id="saveKeyBtn" class="btn" data-i18n="key_save">Save key</button>
       <p id="keyStatus" class="note"></p>
     </div>
 
     <div class="card">
-      <h2>About</h2>
+      <h2 data-i18n="about_h">About</h2>
       <p>Fasal Doctor helps farmers in Bihar detect crop pests and diseases early from a phone photo, and gives simple treatment steps - organic and chemical. Built light for basic smartphones and patchy internet: the whole app and its offline guide work without a connection after the first visit.</p>
       <p class="note">Diagnosis history and your API key never leave this device.</p>
     </div>
