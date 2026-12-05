@@ -1,11 +1,11 @@
-// Run with: node tests/guide.test.js
+// Run with: node guide.test.js
 // Checks the offline disease guide data used by Fasal Doctor.
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const assert = require("assert");
 
-const src = fs.readFileSync(path.join(__dirname, "..", "data.js"), "utf8");
+const src = fs.readFileSync(path.join(__dirname, "data.js"), "utf8");
 const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(src + "\nthis.GUIDE = DISEASE_GUIDE;", ctx);
@@ -44,4 +44,4 @@ test("spray tank maths: 15 L tank at 2 per litre needs 30", () => {
   assert.strictEqual(Math.round(15 * 2 * 100) / 100, 30);
 });
 
-console.log(passed + " tests passed"
+console.log(passed + " tests passed");
