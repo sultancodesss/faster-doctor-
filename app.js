@@ -102,63 +102,65 @@
 
     var userText = PROMPT + (cropHint.value ? "\nThe farmer says this crop is: " + cropHint.value + "." : "");
     var body = {
-      contents: [{ parts: [
-        { text: userText },
-        { inline_data: { mime_type: currentPhoto.mime, data: currentPhoto.base64 } }
-      ]}],
+      contents: [{
+        parts: [
+          { text: userText },
+          { inline_data: { mime_type: currentPhoto.mime, data: currentPhoto.base64 } }
+        ]
+      }],
       generationConfig: { responseMimeType: "application/json" }
     };
 
     analyzeModels(0);
 
     function analyzeModels(idx) {
-    var useProxy = !key && PROXY_URL;
-    var reqUrl = useProxy ? PROXY_URL :
-      "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODELS[idx] +
-      ":generateContent?key=" + encodeURIComponent(key);
-    var reqBody = useProxy ? { prompt: userText, mime: currentPhoto.mime, data: currentPhoto.base64 } : body;
-    fetch(reqUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(reqBody)
-    })
-    .then(function (res) {
-      if (!res.ok) {
-        return res.json().catch(function () { return {}; }).then(function (err) {
-          var msg = (err && err.error && err.error.message) || ("Request failed (" + res.status + ")");
-          throw new Error(msg);
+      var useProxy = !key && PROXY_URL;
+      var reqUrl = useProxy ? PROXY_URL :
+        "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODELS[idx] +
+        ":generateContent?key=" + encodeURIComponent(key);
+      var reqBody = useProxy ? { prompt: userText, mime: currentPhoto.mime, data: currentPhoto.base64 } : body;
+      fetch(reqUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(reqBody)
+      })
+        .then(function (res) {
+          if (!res.ok) {
+            return res.json().catch(function () { return {}; }).then(function (err) {
+              var msg = (err && err.error && err.error.message) || ("Request failed (" + res.status + ")");
+              throw new Error(msg);
+            });
+          }
+          return res.json();
+        })
+        .then(function (data) {
+          var text = data.candidates && data.candidates[0] &&
+            data.candidates[0].content && data.candidates[0].content.parts &&
+            data.candidates[0].content.parts[0] &&
+            data.candidates[0].content.parts[0].text;
+          if (!text) throw new Error("AI returned an empty answer. Try a clearer photo.");
+          var result;
+          try { result = JSON.parse(text); }
+          catch (e) {
+            var m = text.match(/\{[\s\S]*\}/);
+            if (!m) throw new Error("Could not read the AI answer. Try again.");
+            result = JSON.parse(m[0]);
+          }
+          renderResult(result, currentPhoto.dataUrl);
+          saveHistory(result, currentPhoto.dataUrl);
+          analyzeNote.textContent = "";
+        })
+        .catch(function (err) {
+          if (/not found|NOT_FOUND|not supported|no longer available|deprecated|not available|does not exist|invalid model|Invalid model/i.test(err.message) && idx + 1 < GEMINI_MODELS.length) {
+            analyzeModels(idx + 1);
+            return;
+          }
+          analyzeNote.textContent = "Problem: " + err.message +
+            " (Check your connection or the key in Settings, or use the offline Guide tab.)";
+        })
+        .finally(function () {
+          analyzeBtn.disabled = false;
         });
-      }
-      return res.json();
-    })
-    .then(function (data) {
-      var text = data.candidates && data.candidates[0] &&
-                 data.candidates[0].content && data.candidates[0].content.parts &&
-                 data.candidates[0].content.parts[0] &&
-                 data.candidates[0].content.parts[0].text;
-      if (!text) throw new Error("AI returned an empty answer. Try a clearer photo.");
-      var result;
-      try { result = JSON.parse(text); }
-      catch (e) {
-        var m = text.match(/\{[\s\S]*\}/);
-        if (!m) throw new Error("Could not read the AI answer. Try again.");
-        result = JSON.parse(m[0]);
-      }
-      renderResult(result, currentPhoto.dataUrl);
-      saveHistory(result, currentPhoto.dataUrl);
-      analyzeNote.textContent = "";
-    })
-    .catch(function (err) {
-      if (/not found|NOT_FOUND|not supported|no longer available|deprecated|not available|does not exist|invalid model|Invalid model/i.test(err.message) && idx + 1 < GEMINI_MODELS.length) {
-        analyzeModels(idx + 1);
-        return;
-      }
-      analyzeNote.textContent = "Problem: " + err.message +
-        " (Check your connection or the key in Settings, or use the offline Guide tab.)";
-    })
-    .finally(function () {
-      analyzeBtn.disabled = false;
-    });
     }
   });
 
@@ -178,14 +180,14 @@
     var typeLabel = { pest: "Pest", disease: "Disease", nutrient: "Nutrient", healthy: "Healthy" }[type] || "Disease";
     resultCard.innerHTML =
       '<div class="res-head">' +
-        (thumb ? '<img class="res-thumb" src="' + thumb + '" alt="crop photo">' : "") +
-        "<div>" +
-          '<span class="badge ' + esc(type) + '">' + typeLabel + "</span> " +
-          '<span class="severity">Severity: ' + esc(r.severity || "?") +
-            " · Confidence: " + esc(r.confidence_pct != null ? r.confidence_pct + "%" : "?") + "</span>" +
-          "<h3>" + esc(r.issue_name || "Unknown issue") + "</h3>" +
-          '<p class="note">Crop: ' + esc(r.crop || "unknown") + "</p>" +
-        "</div>" +
+      (thumb ? '<img class="res-thumb" src="' + thumb + '" alt="crop photo">' : "") +
+      "<div>" +
+      '<span class="badge ' + esc(type) + '">' + typeLabel + "</span> " +
+      '<span class="severity">Severity: ' + esc(r.severity || "?") +
+      " · Confidence: " + esc(r.confidence_pct != null ? r.confidence_pct + "%" : "?") + "</span>" +
+      "<h3>" + esc(r.issue_name || "Unknown issue") + "</h3>" +
+      '<p class="note">Crop: ' + esc(r.crop || "unknown") + "</p>" +
+      "</div>" +
       "</div>" +
       "<h4>What I see</h4>" + list(r.symptoms_seen) +
       "<h4>Low-cost / organic treatment</h4>" + list(r.organic_treatment) +
@@ -268,7 +270,7 @@
     try { localStorage.setItem(LS_HISTORY, JSON.stringify(items)); }
     catch (e) {
       items.forEach(function (it) { it.thumb = null; });
-      try { localStorage.setItem(LS_HISTORY, JSON.stringify(items.slice(0, 10))); } catch (e2) {}
+      try { localStorage.setItem(LS_HISTORY, JSON.stringify(items.slice(0, 10))); } catch (e2) { }
     }
     renderHistory();
   }
