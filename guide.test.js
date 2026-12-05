@@ -44,4 +44,4 @@ test("spray tank maths: 15 L tank at 2 per litre needs 30", () => {
   assert.strictEqual(Math.round(15 * 2 * 100) / 100, 30);
 });
 
-console.log(passed + " tests passed");
+console.log(passed + " tests passed"
