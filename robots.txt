@@ -1,0 +1,5 @@
+# robots.txt - allow full crawling
+User-agent: *
+Allow: /
+
+Sitemap: https://sultancodesss.github.io/faster-doctor-/sitemap.xml

@@ -1,0 +1,14 @@
+{
+  "name": "Fasal Doctor - AI Crop Health Checker",
+  "short_name": "Fasal Doctor",
+  "description": "AI pest and disease diagnosis for Bihar farmers. Photo-based, offline-first, built for basic smartphones.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f4",
+  "theme_color": "#1b5e20",
+  "lang": "en",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

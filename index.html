@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1b5e20">
+<meta name="description" content="Fasal Doctor is an AI crop health checker for farmers in Bihar, India. Snap a photo of a sick crop to get instant pest and disease diagnosis with organic and chemical treatment, plus a fully offline disease guide for rice, wheat, maize, potato and more. Works on basic smartphones and patchy internet.">
+<meta name="keywords" content="AgriTech Bihar, crop disease detection, pest identification, AI farming app, plant pathology, Bihar farmers, rice blast, fall armyworm, offline farming app, Gemini AI, PromptWars">
+<meta name="author" content="Md Sultan Ansari">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://sultancodesss.github.io/faster-doctor-/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fasal Doctor - AI Crop Health Checker for Bihar Farmers">
+<meta property="og:description" content="Photo-based AI pest and disease diagnosis with treatment plans, plus an offline disease guide. Built light for basic smartphones and patchy rural internet.">
+<meta property="og:url" content="https://sultancodesss.github.io/faster-doctor-/">
+<meta property="og:image" content="app-screenshot.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fasal Doctor - AI Crop Health Checker for Bihar">
+<meta name="twitter:description" content="Snap a photo, get pest and disease diagnosis with treatment. Works offline. Built for Bihar's farmers.">
+<meta name="twitter:image" content="app-screenshot.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Fasal Doctor",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Any (web, PWA)",
+  "description": "AI crop health checker for farmers in Bihar. Photo-based pest and disease diagnosis with organic and chemical treatment, plus a fully offline disease guide. Built for basic smartphones and patchy internet.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+  "audience": { "@type": "Audience", "audienceType": "Farmers in Bihar, India" },
+  "inLanguage": "en",
+  "keywords": "AgriTech, Bihar, crop disease, pest detection, AI, offline-first"
+}
+</script>
+<title>Fasal Doctor - AI Crop Health Checker for Bihar Farmers | Pest & Disease Diagnosis</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="icon-192.png">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <span class="logo">🌾</span>
+    <div>
+      <h1>Fasal Doctor</h1>
+      <p class="tagline">AI crop health checker for Bihar farmers</p>
+    </div>
+    <span id="netStatus" class="net-badge">…</span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="diagnose" role="tab">📷 Diagnose</button>
+  <button class="tab" data-tab="guide" role="tab">📖 Guide</button>
+  <button class="tab" data-tab="history" role="tab">🕘 History</button>
+  <button class="tab" data-tab="settings" role="tab">⚙️ Settings</button>
+</nav>
+
+<main>
+
+  <!-- ============ DIAGNOSE ============ -->
+  <section id="tab-diagnose" class="tab-panel active">
+    <div class="card intro-card">
+      <p><strong>Snap a photo of your crop.</strong> Fasal Doctor checks for pests and diseases, then tells you exactly what to do - in simple English.</p>
+    </div>
+
+    <div class="card">
+      <label for="photoInput" class="photo-drop" id="photoDrop">
+        <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
+        <div id="photoPlaceholder">
+          <span class="big-emoji">📸</span>
+          <span>Tap to take a photo or choose from gallery</span>
+        </div>
+        <img id="photoPreview" alt="Selected crop photo" hidden>
+      </label>
+
+      <div class="field">
+        <label for="cropHint">Crop (optional - helps accuracy)</label>
+        <select id="cropHint">
+          <option value="">Not sure / let AI decide</option>
+          <option>Rice (Paddy)</option>
+          <option>Wheat</option>
+          <option>Maize (Corn)</option>
+          <option>Potato</option>
+          <option>Tomato</option>
+          <option>Brinjal (Eggplant)</option>
+          <option>Mustard</option>
+          <option>Onion</option>
+          <option>Chilli</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <button id="analyzeBtn" class="btn primary" disabled>🔍 Analyze crop</button>
+      <p id="analyzeNote" class="note"></p>
+    </div>
+
+    <div id="resultCard" class="card result-card" hidden></div>
+
+    <div class="card calc-card">
+      <h2>Spray tank calculator</h2>
+      <p class="note">Enter your tank size and the dose written in the treatment (per litre). Get the exact amount to mix - no more guessing.</p>
+      <div class="calc-row">
+        <div class="field"><label for="tankSize">Tank size (litres)</label>
+          <input type="number" id="tankSize" value="15" min="1" inputmode="numeric"></div>
+        <div class="field"><label for="dosePerLitre">Dose per litre (ml or g)</label>
+          <input type="number" id="dosePerLitre" placeholder="e.g. 2" min="0" step="any" inputmode="decimal"></div>
+      </div>
+      <button id="calcBtn" class="btn">Calculate</button>
+      <p id="calcResult" class="calc-result" aria-live="polite"></p>
+    </div>
+
+    <div class="card tip-card">
+      <strong>No internet? No problem.</strong>
+      <p>The <button class="linklike" id="goGuideFromTip">Guide tab</button> has diagnosis and treatment for the most common Bihar crop problems - it works completely offline.</p>
+    </div>
+  </section>
+
+  <!-- ============ GUIDE ============ -->
+  <section id="tab-guide" class="tab-panel">
+    <div class="card">
+      <input type="search" id="guideSearch" placeholder="Search: rice blast, aphid, yellow leaves…" aria-label="Search disease guide">
+      <div class="chip-row" id="cropChips"></div>
+    </div>
+    <div id="guideList"></div>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section id="tab-history" class="tab-panel">
+    <div id="historyList"></div>
+    <div class="card" id="historyEmpty">
+      <p>No past checkups yet. Your diagnoses are saved on this phone, even offline.</p>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="tab-settings" class="tab-panel">
+    <div class="card">
+      <h2>Free AI key (for photo analysis)</h2>
+      <p>Fasal Doctor uses Google's Gemini AI. The key is free and stays on your phone only.</p>
+      <ol class="steps">
+        <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li>
+        <li>Sign in with any Google account → <strong>Create API key</strong></li>
+        <li>Paste it below</li>
+      </ol>
+      <div class="field">
+        <label for="apiKey">Gemini API key</label>
+        <input type="password" id="apiKey" placeholder="AIza…" autocomplete="off">
+      </div>
+      <button id="saveKeyBtn" class="btn">Save key</button>
+      <p id="keyStatus" class="note"></p>
+    </div>
+
+    <div class="card">
+      <h2>About</h2>
+      <p>Fasal Doctor helps farmers in Bihar detect crop pests and diseases early from a phone photo, and gives simple treatment steps - organic and chemical. Built light for basic smartphones and patchy internet: the whole app and its offline guide work without a connection after the first visit.</p>
+      <p class="note">Diagnosis history and your API key never leave this device.</p>
+    </div>
+  </section>
+
+</main>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
