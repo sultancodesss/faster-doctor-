@@ -5,7 +5,7 @@
   var GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash", "gemini-2.5-flash-lite"];
   /* Paste your deployed proxy URL here (e.g. "https://fasal-doctor-api.vercel.app/api/analyze").
      Leave "" to require each user's own Gemini key (Settings tab). */
-  var PROXY_URL = "https://faster-doctor.vercel.app/";
+  var PROXY_URL = "https://faster-doctor.vercel.app/api/analyze";
   var LS_KEY = "fasaldoctor.apikey";
   var LS_HISTORY = "fasaldoctor.history";
 
